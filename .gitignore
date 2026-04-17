@@ -1,0 +1,7 @@
+node_modules/
+data/
+logs/
+tmp_docx_extract/
+coverage/
+reports/c8-tmp/
+reports/c8-tmp-*/

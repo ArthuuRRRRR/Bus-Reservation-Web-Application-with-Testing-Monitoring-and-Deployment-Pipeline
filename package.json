@@ -1,0 +1,26 @@
+{
+  "name": "reservation-bus-rimouski-montreal",
+  "version": "1.0.0",
+  "description": "Mini application Web etudiante pour reserver des billets de bus entre Rimouski et Montreal.",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "npm.cmd run test:unit && npm.cmd run test:integration",
+    "test:unit": "node tests/unit.test.js",
+    "test:integration": "node tests/integration.test.js",
+    "test:coverage": "c8 --temp-directory reports/c8-tmp-%RANDOM% --reports-dir reports/coverage --reporter=text --reporter=lcov npm.cmd test",
+    "test:functional": "node tests/selenium.test.js",
+    "lint": "node --check src/server.js && node --check src/database.js && node --check src/services.js",
+    "audit:local": "npm.cmd audit --audit-level=high || echo Audit npm detecte des vulnerabilites, mais le pipeline continue pour laisser SonarQube evaluer le quality gate.",
+    "quality": "npm.cmd run lint && npm.cmd run test:coverage && npm.cmd run audit:local",
+    "sonar": "sonar"
+  },
+  "devDependencies": {
+    "@sonar/scan": "^4.3.5",
+    "c8": "^11.0.0",
+    "selenium-webdriver": "^4.31.0"
+  },
+  "dependencies": {
+    "prom-client": "^15.1.3"
+  }
+}

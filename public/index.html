@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Reservation de bus</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 950px; margin: 30px auto; background: #f5f7fb; color: #222; }
+    h1 { color: #174ea6; }
+    section { background: white; padding: 16px; margin-bottom: 16px; border-radius: 8px; border: 1px solid #ddd; }
+    input, select, button { padding: 8px; margin: 4px; }
+    button { background: #174ea6; color: white; border: 0; border-radius: 4px; cursor: pointer; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+    #message { font-weight: bold; color: #0b8043; }
+  </style>
+</head>
+<body>
+  <h1>Reservation de bus Rimouski - Montreal</h1>
+  <p>Mini application etudiante: ajouter un client, ajouter un trajet, acheter ou vendre un billet.</p>
+  <p id="message"></p>
+
+  <section>
+    <h2>1. Ajouter un client</h2>
+    <input id="nom" placeholder="Nom du client">
+    <input id="email" placeholder="Courriel">
+    <button onclick="ajouterClient()">Ajouter</button>
+  </section>
+
+  <section>
+    <h2>2. Ajouter un trajet</h2>
+    <select id="depart"><option>Rimouski</option><option>Montreal</option></select>
+    <select id="arrivee"><option>Montreal</option><option>Rimouski</option></select>
+    <input id="date_depart" placeholder="2026-04-22 09:00">
+    <input id="places" type="number" placeholder="Places">
+    <input id="prix" type="number" placeholder="Prix">
+    <button onclick="ajouterTrajet()">Ajouter trajet</button>
+  </section>
+
+  <section>
+    <h2>3. Acheter un billet</h2>
+    <select id="client_id"></select>
+    <select id="trajet_id"></select>
+    <button onclick="acheterBillet()">Acheter billet</button>
+  </section>
+
+  <section>
+    <h2>Billets vendus</h2>
+    <table>
+      <thead>
+        <tr><th>ID</th><th>Client</th><th>Trajet</th><th>Date</th><th>Statut</th><th>Action</th></tr>
+      </thead>
+      <tbody id="billets"></tbody>
+    </table>
+  </section>
+
+  <script>
+    async function api(url, methode = 'GET', donnees = null) {
+      const options = { method: methode, headers: { 'Content-Type': 'application/json' } };
+      if (donnees) options.body = JSON.stringify(donnees);
+      const reponse = await fetch(url, options);
+      const json = await reponse.json();
+      if (!reponse.ok) throw new Error(json.erreur);
+      return json;
+    }
+
+    async function charger() {
+      const donnees = await api('/api/donnees');
+      client_id.innerHTML = donnees.clients.map(c => `<option value="${c.id}">${c.nom}</option>`).join('');
+      trajet_id.innerHTML = donnees.trajets.map(t => `<option value="${t.id}">${t.depart} -> ${t.arrivee} (${t.places} places)</option>`).join('');
+      billets.innerHTML = donnees.billets.map(b => `
+        <tr>
+          <td>${b.id}</td><td>${b.client}</td><td>${b.depart} -> ${b.arrivee}</td>
+          <td>${b.date_depart}</td><td>${b.statut}</td>
+          <td><button onclick="vendreBillet(${b.id})">Vendre</button></td>
+        </tr>
+      `).join('');
+    }
+
+    async function action(messageSucces, travail) {
+      try {
+        await travail();
+        message.textContent = messageSucces;
+        await charger();
+      } catch (erreur) {
+        message.textContent = erreur.message;
+      }
+    }
+
+    function ajouterClient() {
+      action('Client ajoute.', () => api('/api/clients', 'POST', { nom: nom.value, email: email.value }));
+    }
+
+    function ajouterTrajet() {
+      action('Trajet ajoute.', () => api('/api/trajets', 'POST', {
+        depart: depart.value, arrivee: arrivee.value, date_depart: date_depart.value,
+        places: places.value, prix: prix.value
+      }));
+    }
+
+    function acheterBillet() {
+      action('Billet achete.', () => api('/api/billets', 'POST', { client_id: client_id.value, trajet_id: trajet_id.value }));
+    }
+
+    function vendreBillet(id) {
+      action('Billet marque comme vendu.', () => api(`/api/billets/${id}/vendre`, 'POST'));
+    }
+
+    charger();
+  </script>
+</body>
+</html>
