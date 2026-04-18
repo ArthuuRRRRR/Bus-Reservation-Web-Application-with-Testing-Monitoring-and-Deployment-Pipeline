@@ -1,7 +1,7 @@
 pipeline {
   agent any
   environment {
-    PROJECT_DIR = 'C:\\Users\\delha\\OneDrive\\Desktop\\Cours_UQAR\\Gestion de projet info\\projet_test_2'
+    PROJECT_DIR = 'C:\\dev\\projet_test_2'
   }
 
   stages {
