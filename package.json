@@ -5,9 +5,10 @@
   "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js",
-    "test": "npm.cmd run test:unit && npm.cmd run test:integration",
+    "test": "npm.cmd run test:unit && npm.cmd run test:integration && npm.cmd run test:server",
     "test:unit": "node tests/unit.test.js",
     "test:integration": "node tests/integration.test.js",
+    "test:server": "node tests/server.test.js",
     "test:coverage": "c8 --temp-directory reports/c8-tmp-%RANDOM% --reports-dir reports/coverage --reporter=text --reporter=lcov npm.cmd test",
     "test:functional": "node tests/selenium.test.js",
     "lint": "node --check src/server.js && node --check src/database.js && node --check src/services.js",
