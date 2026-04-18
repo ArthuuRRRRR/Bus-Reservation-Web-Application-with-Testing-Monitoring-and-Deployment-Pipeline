@@ -247,4 +247,12 @@ CPU du processus Node.js:
 process_cpu_seconds_total
 ```
 
+### Captures d'ecran a inclure dans le rapport
 
+- la page `Status > Target health` avec les deux cibles en `UP`
+- l'endpoint `http://localhost:3000/metrics`
+- un ou plusieurs graphes Prometheus montrant les requetes, le temps de reponse et la memoire
+
+### Analyse breve possible pour le rapport
+
+La surveillance en temps reel a ete integree avec Prometheus. L'application expose un endpoint `/metrics` collecte par Prometheus toutes les 15 secondes. Les captures montrent que les cibles `prometheus` et `reservation-bus-app` sont disponibles (`UP`). Les metriques observees permettent de suivre le volume de requetes, le temps de reponse moyen ainsi que la consommation memoire du processus Node.js. Pendant les tests manuels, le trafic augmente normalement et le temps de reponse reste globalement stable, ce qui indique un comportement sain de l'application.
